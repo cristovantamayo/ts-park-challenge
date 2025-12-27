@@ -1,0 +1,65 @@
+"use strict";
+(function () {
+    var _a;
+    const $ = (query) => document.querySelector(query);
+    function callTimeout(ms) {
+        const min = Math.floor(ms / 60000);
+        const sec = Math.floor((ms % 60000) / 1000);
+        return `${min}m e ${sec}s`;
+    }
+    function patio() {
+        function ler() {
+            return localStorage.patio ? JSON.parse(localStorage.patio) : [];
+        }
+        function salvar(veiculo) {
+            localStorage.setItem("patio", JSON.stringify(veiculo));
+        }
+        function adicionar(veiculo, salva) {
+            var _a;
+            const row = document.createElement("tr");
+            row.innerHTML = `
+        <td>${veiculo.nome}</td>
+        <td>${veiculo.placa}</td>
+        <td>${veiculo.entrada}</td>
+        <td>
+          <button class="remover" data-placa="${veiculo.placa}">X</button>
+        </td>
+      `;
+            row
+                .querySelector(".remover")
+                .addEventListener("click", function (_event) {
+                remover(this.dataset.placa);
+            });
+            (_a = $("#patio")) === null || _a === void 0 ? void 0 : _a.appendChild(row);
+            if (salva) {
+                salvar([...ler(), veiculo]);
+            }
+        }
+        function remover(placa) {
+            const { entrada, nome } = ler().find((veiculo) => veiculo.placa === placa);
+            const tempo = callTimeout(new Date().getTime() - new Date(entrada).getTime());
+            if (!confirm(`O veículo ${nome} permaneceu por ${tempo}. Deseja encerrar?`))
+                return;
+            salvar(ler().filter((veiculo) => veiculo.placa !== placa));
+            render();
+        }
+        function render() {
+            $("#patio").innerHTML = "";
+            const patio = ler();
+            if (patio.length) {
+                patio.forEach((veiculo) => adicionar(veiculo));
+            }
+        }
+        return { ler, adicionar, remover, salvar, render };
+    }
+    patio().render();
+    (_a = $("#cadastrar")) === null || _a === void 0 ? void 0 : _a.addEventListener("click", (event) => {
+        var _a, _b;
+        const nome = (_a = $("#nome")) === null || _a === void 0 ? void 0 : _a.value;
+        const placa = (_b = $("#placa")) === null || _b === void 0 ? void 0 : _b.value;
+        if (!nome || !placa)
+            return alert("Os campos nome e placa são obrigatórios!");
+        const veiculo = { nome, placa, entrada: new Date().toISOString() };
+        patio().adicionar(veiculo, true);
+    });
+})();
